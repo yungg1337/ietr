@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html><head><title>CIR: {{ cir_type }}</title><style>
+body{font-family:sans-serif;margin:20px}.btn{padding:4px 10px;background:#2c6e8f;color:white;border:none;border-radius:4px}
+</style></head>
+<body><h1>Глобальный репозиторий: {{ cir_type }}</h1><a href="/modules">Назад</a>
+<ul>{% for item in items %}<li><b>{{ item.code }}</b>: {{ item.data }}</li>{% endfor %}</ul>
+<button onclick="addItem()">Добавить</button>
+<script>async function addItem(){
+    let code=prompt('Код'); let data=prompt('Данные');
+    if(code && data) await fetch('/api/cir/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'{{ cir_type }}', code, data})});
+    location.reload();
+}</script></body></html>

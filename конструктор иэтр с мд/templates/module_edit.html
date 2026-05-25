@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><title>Редактор модуля</title><script>
+async function saveModule(){
+    let id = {{ module.id if module else 'null' }};
+    let dmc = document.getElementById('dmc').value;
+    let type = document.getElementById('type').value;
+    let title = document.getElementById('title').value;
+    let status = document.getElementById('status').value;
+    let version = document.getElementById('version').value;
+    let payload = {id, dmc, type, title, status, version};
+    if(type === 'descript'){
+        payload.description = document.getElementById('description').value;
+    } else if(type === 'proced'){
+        let steps = Array.from(document.querySelectorAll('.step')).map(inp=>inp.value);
+        payload.steps = steps;
+    } else if(type === 'ipd'){
+        payload.fig_href = document.getElementById('fig_href').value;
+        let parts = [];
+        document.querySelectorAll('.part').forEach((p,i)=>{parts.push({id:i+1,name:p.value})});
+        payload.parts = parts;
+    } else {
+        payload.content_xml = document.getElementById('xml_content').value;
+    }
+    let resp = await fetch('/api/module/save', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    let data = await resp.json();
+    if(data.success) alert('Сохранено'); else alert('Ошибка: '+data.error);
+}
+function addStep(){ let div=document.getElementById('steps_container'); let inp=document.createElement('input'); inp.className='step'; inp.placeholder='Шаг'; div.appendChild(inp); div.appendChild(document.createElement('br')); }
+function addPart(){ let div=document.getElementById('parts_container'); let inp=document.createElement('input'); inp.className='part'; inp.placeholder='Наименование детали'; div.appendChild(inp); div.appendChild(document.createElement('br')); }
+function toggleFields(){
+    let type=document.getElementById('type').value;
+    let container=document.getElementById('dynamic_fields');
+    if(type==='descript') container.innerHTML='<textarea id="description" rows="4" cols="50" placeholder="Описание"></textarea>';
+    else if(type==='proced') container.innerHTML='<div id="steps_container"></div><button type="button" onclick="addStep()">+ Шаг</button>';
+    else if(type==='ipd') container.innerHTML='<input id="fig_href" placeholder="Ссылка на иллюстрацию"><div id="parts_container"></div><button type="button" onclick="addPart()">+ Деталь</button>';
+    else container.innerHTML='<textarea id="xml_content" rows="10" cols="60" placeholder="XML-код модуля"></textarea>';
+}
+</script></head>
+<body><h1>{{ 'Редактирование' if module else 'Создание' }} модуля</h1>
+<form id="moduleForm">
+    DMC: <input id="dmc" value="{{ module.dmc if module else '' }}" required><br>
+    Тип: <select id="type" onchange="toggleFields()">
+        <option value="descript" {{ 'selected' if module and module.type=='descript' }}>Описательный</option>
+        <option value="proced" {{ 'selected' if module and module.type=='proced' }}>Процедурный</option>
+        <option value="ipd" {{ 'selected' if module and module.type=='ipd' }}>Иллюстрированный каталог</option>
+        <option value="fault" {{ 'selected' if module and module.type=='fault' }}>Неисправности</option>
+        <option value="brex" {{ 'selected' if module and module.type=='brex' }}>BREX</option>
+    </select><br>
+    Название: <input id="title" value="{{ module.title if module else '' }}"><br>
+    Статус: <select id="status"><option>draft</option><option>review</option><option>released</option><option>obsolete</option></select><br>
+    Версия: <input id="version" value="{{ module.version if module else '1.0' }}"><br>
+    <div id="dynamic_fields"></div>
+    <button type="button" onclick="saveModule()">Сохранить</button>
+</form>
+<script>
+    if({{ module.content|tojson if module else 'null' }}){
+        let content = {{ module.content|tojson if module else '""' }};
+        // можно заполнить поля по содержимому, для простоты оставляем пустым
+    }
+    toggleFields();
+</script>
+</body></html>

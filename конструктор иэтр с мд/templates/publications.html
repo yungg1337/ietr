@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><title>Публикации</title><style>
+body{font-family:sans-serif;margin:20px}.btn{padding:4px 10px;background:#2c6e8f;color:white;text-decoration:none;border-radius:4px}
+</style></head>
+<body><h1>Публикации (сборки)</h1><a href="/modules">Назад</a>
+<ul>{% for p in publications %}<li>{{ p.name }} ({{ p.dmc_list|length }} модулей)</li>{% endfor %}</ul>
+<button onclick="createPub()">Создать новую публикацию</button>
+<script>async function createPub(){
+    let name=prompt('Название публикации');
+    let dmc_list=prompt('Список DMC через запятую');
+    if(name && dmc_list){
+        let arr = dmc_list.split(',').map(s=>s.trim());
+        await fetch('/api/publication/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name, dmc_list:arr})});
+        location.reload();
+    }
+}</script></body></html>

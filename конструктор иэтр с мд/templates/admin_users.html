@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><title>Управление пользователями</title><script>
+async function deleteUser(login){
+    if(!confirm('Удалить?')) return;
+    await fetch('/api/admin/delete_user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login})});
+    location.reload();
+}
+async function updateUser(login){
+    let newName=prompt('Новое ФИО');
+    let newRole=prompt('Роль (admin/author/publisher/controller)');
+    if(newName && newRole)
+        await fetch('/api/admin/update_user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login, name:newName, role:newRole})});
+    location.reload();
+}
+</script></head>
+<body><h1>Управление пользователями (реальное время)</h1><a href="/modules">Назад</a>
+<table border=1><tr><th>Логин</th><th>ФИО</th><th>Роль</th><th>Действия</th></tr>
+{% for u in users %}<tr><td>{{ u.login }}</td><td>{{ u.name }}</td><td>{{ u.role }}</td>
+<td><button onclick="updateUser('{{ u.login }}')">Редактировать</button>
+<button onclick="deleteUser('{{ u.login }}')">Удалить</button></td></tr>{% endfor %}
+</table></body></html>
